@@ -19,7 +19,7 @@ export default function HomePage() {
   const [digestPreview, setDigestPreview] = useState<DigestPreview | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [emailMessage, setEmailMessage] = useState<string | null>(null);
+  const [emailNotice, setEmailNotice] = useState<{ message: string; kind: 'info' | 'error' } | null>(null);
   const [recipientEmail, setRecipientEmail] = useState('');
   const [form, setForm] = useState({ ticker: '', quantity: '1', avg_cost: '', notes: '' });
 
@@ -69,7 +69,7 @@ export default function HomePage() {
   }
 
   async function onPreviewDigest() {
-    setEmailMessage(null);
+    setEmailNotice(null);
     try {
       const preview = await api.previewDigest();
       setDigestPreview(preview);
@@ -79,10 +79,10 @@ export default function HomePage() {
   }
 
   async function onSendDigest() {
-    setEmailMessage(null);
+    setEmailNotice(null);
     try {
       const result = await api.sendDigest(recipientEmail || undefined);
-      setEmailMessage(result.message);
+      setEmailNotice({ message: result.message, kind: result.sent ? 'info' : 'error' });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send digest');
     }
@@ -112,7 +112,7 @@ export default function HomePage() {
       </section>
 
       {error ? <div className="alert alert-error">{error}</div> : null}
-      {emailMessage ? <div className="alert alert-info">{emailMessage}</div> : null}
+      {emailNotice ? <div className={`alert ${emailNotice.kind === 'error' ? 'alert-error' : 'alert-info'}`}>{emailNotice.message}</div> : null}
 
       <section className="panel panel-form">
         <h2>Add Holding</h2>

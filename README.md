@@ -1,27 +1,45 @@
 # Daily Stock Intelligence
 
-Personalized web app for daily portfolio tracking, market/news trend monitoring, and rule-based buy/sell suggestions.
+<p align="left">
+  A full-stack stock workflow app for tracking holdings, scanning market signals, and generating daily digest summaries.
+</p>
 
-## Stack
+<p align="left">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white">
+  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-black?logo=next.js">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Frontend-3178C6?logo=typescript&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-Local%20DB-003B57?logo=sqlite&logoColor=white">
+</p>
 
-- Backend: FastAPI + SQLite
-- Frontend: Next.js (React)
-- Market data: `yfinance` (no API key)
-- News: Google News RSS via `feedparser` (no API key)
-- Email digest: SMTP (optional)
+## What it does
 
-## Features (MVP)
+- Stores your portfolio holdings (ticker, quantity, average cost)
+- Pulls market data with `yfinance` (no paid API key required)
+- Aggregates Google News RSS for market + held tickers
+- Generates rule-based recommendations: `BUY`, `HOLD`, `REDUCE`, `SELL`, `WATCH`
+- Creates previewable and sendable email digests via SMTP
 
-- Manual portfolio entry (ticker, quantity, average cost)
-- In-app dashboard with portfolio valuation and benchmark moves
-- News summaries for market + held tickers
-- Watchlist ideas based on momentum and trend scoring
-- Rule-based BUY / HOLD / REDUCE / SELL suggestions
-- Email digest preview and send endpoint (SMTP optional)
+## Architecture
 
-## Run locally
+```mermaid
+flowchart LR
+    A[Next.js Frontend] -->|REST API| B[FastAPI Backend]
+    B --> C[(SQLite)]
+    B --> D[yfinance]
+    B --> E[Google News RSS]
+    B --> F[SMTP Server]
+```
 
-### Backend
+## Quick start
+
+### 1. Prerequisites
+
+- Python `3.11+`
+- Node.js `20+`
+- `uv` installed (`pipx install uv` or official installer)
+
+### 2. Run backend
 
 ```bash
 cd backend
@@ -30,17 +48,79 @@ uv sync
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
-### Frontend
+Verify backend:
+
+- `http://127.0.0.1:8000/health`
+- `http://127.0.0.1:8000/docs`
+
+### 3. Run frontend
 
 ```bash
 cd frontend
+cp .env.local.example .env.local
 npm install
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` in `frontend/.env.local` if needed.
+Open:
 
-## Notes
+- `http://localhost:3000`
 
-- Suggestions are rule-based and informational only, not financial advice.
-- `yfinance` and RSS sources are convenient and free, but data quality/availability can vary.
+## First-use tutorial
+
+For a guided walkthrough, open [docs/TUTORIAL.md](./docs/TUTORIAL.md).
+
+It covers:
+
+- adding your first holdings
+- refreshing intelligence
+- generating digest previews
+- enabling real email delivery with SMTP
+
+## API endpoints
+
+### Portfolio
+
+- `GET /portfolio`
+- `POST /portfolio`
+- `PUT /portfolio/{holding_id}`
+- `DELETE /portfolio/{holding_id}`
+
+### Intelligence
+
+- `GET /intelligence/dashboard`
+- `POST /intelligence/digest/preview`
+- `POST /intelligence/digest/send`
+
+## SMTP setup (for real email delivery)
+
+Email sending is optional and disabled by default until SMTP is configured in `backend/.env`.
+
+Example:
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=your_email@gmail.com
+SMTP_PASSWORD=your_app_password
+SMTP_USE_TLS=true
+SMTP_FROM=your_email@gmail.com
+DIGEST_DEFAULT_RECIPIENT=your_email@gmail.com
+```
+
+Then restart backend:
+
+```bash
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+## Troubleshooting
+
+- `404` at backend `/` is expected. Use `/health` or `/docs`.
+- If frontend refresh fails, confirm backend is running on port `8000`.
+- If digest send fails, check SMTP values in `backend/.env` and read the error banner.
+- If CORS errors appear, use `localhost:3000` or `127.0.0.1:3000` and restart backend.
+
+## Disclaimer
+
+This project provides informational, rule-based outputs only. It is not financial advice.

@@ -38,6 +38,19 @@ def build_digest(dashboard: DashboardResponse, timezone: str = "America/New_York
 
     text_body = "\n".join(lines)
 
+    recommendation_items = "".join(
+        f"<li><strong>{rec.ticker}</strong>: {rec.action} ({rec.confidence}) - {'; '.join(rec.rationale)}</li>"
+        for rec in dashboard.recommendations[:5]
+    )
+    watchlist_items = "".join(
+        f"<li><strong>{idea.ticker}</strong>: {idea.trend} - score {idea.score:.1f} - {idea.thesis}</li>"
+        for idea in dashboard.watchlist_ideas[:5]
+    )
+    news_items = "".join(
+        f'<li>{("[" + item.ticker + "] ") if item.ticker else ""}<a href="{item.link}">{item.title}</a> ({item.source or "Unknown source"})</li>'
+        for item in dashboard.news[:6]
+    )
+
     html_body = f"""
     <html>
       <body style=\"font-family:Arial,sans-serif;line-height:1.45;color:#111\">
@@ -46,15 +59,15 @@ def build_digest(dashboard: DashboardResponse, timezone: str = "America/New_York
         <strong>Unrealized P/L:</strong> ${summary.unrealized_pnl:,.2f} ({(summary.unrealized_pnl_pct or 0):.2f}%)</p>
         <h3>Top Recommendations</h3>
         <ul>
-          {''.join(f'<li><strong>{rec.ticker}</strong>: {rec.action} ({rec.confidence}) - {'; '.join(rec.rationale)}</li>' for rec in dashboard.recommendations[:5])}
+          {recommendation_items}
         </ul>
         <h3>Watchlist Ideas</h3>
         <ul>
-          {''.join(f'<li><strong>{idea.ticker}</strong>: {idea.trend} - score {idea.score:.1f} - {idea.thesis}</li>' for idea in dashboard.watchlist_ideas[:5])}
+          {watchlist_items}
         </ul>
         <h3>News</h3>
         <ul>
-          {''.join(f'<li>{("["+item.ticker+"] ") if item.ticker else ""}<a href="{item.link}">{item.title}</a> ({item.source or "Unknown source"})</li>' for item in dashboard.news[:6])}
+          {news_items}
         </ul>
         <p style=\"font-size:12px;color:#555\">{dashboard.disclaimer}</p>
       </body>
